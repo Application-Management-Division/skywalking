@@ -1,0 +1,347 @@
+# =============================================================================
+# openapi.yml — API Specification Template
+# Engineering Knowledge Platform | Application-Management-Division
+#
+# TEMPLATE INSTRUCTIONS (delete this comment block before committing)
+#   Profile:   service
+#   Asset key: api_spec
+#   Copy this file to the path declared in your docs-manifest.yml
+#   (e.g. docs/api/openapi.yml).
+#
+#   Replace every <PLACEHOLDER> with real content.
+#   Every endpoint, parameter, schema field, and status code you document
+#   must correspond to something that exists in your service code and is
+#   exercised by a test. Do not document speculative or planned endpoints.
+#
+#   Format: OpenAPI 3.1.0
+#   Validator: https://editor.swagger.io  or  npx @redocly/cli lint openapi.yml
+# =============================================================================
+
+openapi: "3.1.0"
+
+info:
+  title: "<Service Name> API"
+  version: "1.0.0"
+  description: |
+    [Two to four sentences describing what this API does, who the intended
+    consumers are, and any important constraints or authentication requirements.]
+  contact:
+    name: "<GitHub Team Name>"
+    url: "https://github.com/orgs/Application-Management-Division/teams/<team-slug>"
+  license:
+    name: "Internal — Application-Management-Division"
+
+servers:
+  - url: "https://<service-hostname>/"
+    description: "Production"
+  - url: "https://<service-hostname-staging>/"
+    description: "Staging"
+  - url: "http://localhost:<port>/"
+    description: "Local development"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Security
+# ─────────────────────────────────────────────────────────────────────────────
+# Document the authentication scheme(s) this API uses.
+# Common options: http (bearer JWT), apiKey, oauth2.
+# Remove or replace the example below with the actual scheme.
+
+security:
+  - BearerAuth: []
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        [Describe how consumers obtain a token and any scope requirements.
+        Reference your auth provider documentation.]
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # Reusable schemas
+  # ───────────────────────────────────────────────────────────────────────────
+  schemas:
+
+    # Standard error response — used by all error status codes
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: "Machine-readable error code."
+          example: "VALIDATION_ERROR"
+        message:
+          type: string
+          description: "Human-readable description of the error."
+          example: "The 'email' field is required."
+        details:
+          type: object
+          description: "Optional structured details about the error."
+          additionalProperties: true
+
+    # ── Replace the example resource schema below with your actual resource ──
+
+    # Example: replace 'Item' with your resource name (e.g. 'Order', 'User')
+    Item:
+      type: object
+      required:
+        - id
+        - name
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: "Unique identifier."
+          readOnly: true
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        name:
+          type: string
+          description: "[Description of this field — what it represents, constraints]"
+          minLength: 1
+          maxLength: 255
+          example: "Example Item Name"
+        createdAt:
+          type: string
+          format: date-time
+          description: "ISO 8601 timestamp of when the resource was created."
+          readOnly: true
+          example: "2025-09-15T08:42:00Z"
+        # Add further fields here matching your actual data model
+
+    ItemCreate:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          description: "[Description]"
+          minLength: 1
+          maxLength: 255
+          example: "New Item Name"
+        # Add further fields matching the actual create request body
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # Reusable responses
+  # ───────────────────────────────────────────────────────────────────────────
+  responses:
+    Unauthorized:
+      description: "Authentication credentials are missing or invalid."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Forbidden:
+      description: "The caller does not have permission to perform this action."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: "The requested resource does not exist."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    UnprocessableEntity:
+      description: "The request body is syntactically valid but semantically incorrect."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    InternalServerError:
+      description: "An unexpected server-side error occurred."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # Reusable parameters
+  # ───────────────────────────────────────────────────────────────────────────
+  parameters:
+    ItemId:
+      name: itemId
+      in: path
+      required: true
+      description: "Unique identifier of the item."
+      schema:
+        type: string
+        format: uuid
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Paths
+# ─────────────────────────────────────────────────────────────────────────────
+# Document ONLY the endpoints that exist in your service code and are
+# exercised by tests. Replace the example paths below with real ones.
+
+paths:
+
+  # Health check — most services expose this; adjust path if different
+  /health:
+    get:
+      summary: "Health check"
+      description: "Returns the operational status of the service. Used by load balancers and monitoring."
+      operationId: "getHealth"
+      security: []    # Health check is typically unauthenticated
+      tags:
+        - Health
+      responses:
+        "200":
+          description: "Service is healthy."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+                    example: "ok"
+        "503":
+          description: "Service is unhealthy or starting up."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  # ── Replace /items with your actual resource path ──
+
+  /items:
+    get:
+      summary: "List items"
+      description: "[Describe what this endpoint returns, any filtering or pagination.
+        Reference the relevant business context if appropriate.]"
+      operationId: "listItems"
+      tags:
+        - Items
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: "Maximum number of items to return."
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          required: false
+          description: "Number of items to skip before returning results."
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: "A paginated list of items."
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - total
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Item"
+                  total:
+                    type: integer
+                    description: "Total number of items matching the query."
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    post:
+      summary: "Create an item"
+      description: "[Describe what this endpoint creates and any important constraints.]"
+      operationId: "createItem"
+      tags:
+        - Items
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemCreate"
+      responses:
+        "201":
+          description: "Item created successfully."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /items/{itemId}:
+    get:
+      summary: "Get an item by ID"
+      description: "[Describe what is returned and any access control constraints.]"
+      operationId: "getItemById"
+      tags:
+        - Items
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      responses:
+        "200":
+          description: "The requested item."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    delete:
+      summary: "Delete an item"
+      description: "[Describe what deletion means for this resource — soft delete, hard delete, consequences.]"
+      operationId: "deleteItem"
+      tags:
+        - Items
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      responses:
+        "204":
+          description: "Item deleted successfully. No response body."
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tags (optional grouping for documentation renderers)
+# ─────────────────────────────────────────────────────────────────────────────
+tags:
+  - name: Health
+    description: "Service health and readiness endpoints."
+  - name: Items
+    description: "[Description of this resource group — replace 'Items' with your resource name.]"
